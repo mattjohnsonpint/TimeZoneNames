@@ -128,6 +128,47 @@ public class TimeZoneCountriesTests
     }
 
     [Fact]
+    public void Country_Codes_Are_The_Same_For_Different_Languages()
+    {
+        var english = TZNames.GetCountryNames("en");
+        var localized = TZNames.GetCountryNames("se-FI");
+
+        Assert.Equal(english.Keys.OrderBy(x => x), localized.Keys.OrderBy(x => x));
+    }
+
+    [Fact]
+    public void Country_Names_Fall_Back_To_Parent_Then_English()
+    {
+        var countries = TZNames.GetCountryNames("se-FI");
+
+        Assert.Equal("Bosnia ja Hercegovina", countries["BA"]);
+        Assert.Equal("Duiska", countries["DE"]);
+        Assert.Equal("North Macedonia", countries["mk"]);
+    }
+
+    [Fact]
+    public void Country_Names_Skip_Missing_Parent_Languages()
+    {
+        var countries = TZNames.GetCountryNames("zh-Hans-MY");
+
+        Assert.Equal("汶莱", countries["BN"]);
+        Assert.Equal("美国", countries["US"]);
+    }
+
+    [Fact]
+    public void Can_Select_Time_Zones_Through_A_Missing_Parent_Language()
+    {
+        const string language = "zh-Hans-SG";
+        var countries = TZNames.GetCountryNames(language);
+        var countryCode = countries.Single(x => x.Value == "美国").Key;
+
+        var zones = TZNames.GetTimeZonesForCountry(countryCode, language);
+
+        Assert.Equal("北美东部时间 (纽约)", zones["America/New_York"]);
+        Assert.Equal("北美东部时间 (底特律)", zones["America/Detroit"]);
+    }
+
+    [Fact]
     public void Can_List_Countries_EN()
     {
         var countries = TZNames.GetCountryNames("en-US");
@@ -206,7 +247,7 @@ public class TimeZoneCountriesTests
             _output.WriteLine("{0} : {1}", countryCode, countryDisplayName);
             _output.WriteLine("------------------------------------------------------------------------------");
             var zones = TZNames.GetTimeZonesForCountry(countryCode, locale);
-            //Assert.NotEmpty(zones);
+            Assert.NotEmpty(zones);
             foreach (var (zoneName, zoneDisplayName) in zones)
                 _output.WriteLine($"{zoneDisplayName,-50} {zoneName}");
 
@@ -225,7 +266,7 @@ public class TimeZoneCountriesTests
             _output.WriteLine("{0} : {1}", countryCode, countryDisplayName);
             _output.WriteLine("------------------------------------------------------------");
             var zones = TZNames.GetTimeZonesForCountry(countryCode, locale);
-            //Assert.NotEmpty(zones);
+            Assert.NotEmpty(zones);
             foreach (var (zoneName, zoneDisplayName) in zones)
                 _output.WriteLine($"{zoneDisplayName,-50} {zoneName}");
 
@@ -244,7 +285,7 @@ public class TimeZoneCountriesTests
             _output.WriteLine("{0} : {1}", countryCode, countryDisplayName);
             _output.WriteLine("------------------------------------------------------------");
             var zones = TZNames.GetTimeZonesForCountry(countryCode, locale);
-            //Assert.NotEmpty(zones);
+            Assert.NotEmpty(zones);
             foreach (var (zoneName, zoneDisplayName) in zones)
                 _output.WriteLine($"{zoneDisplayName,-50} {zoneName}");
 
@@ -263,7 +304,7 @@ public class TimeZoneCountriesTests
             _output.WriteLine("{0} : {1}", countryCode, countryDisplayName);
             _output.WriteLine("------------------------------------------------------------");
             var zones = TZNames.GetTimeZonesForCountry(countryCode, locale);
-            //Assert.NotEmpty(zones);
+            Assert.NotEmpty(zones);
             foreach (var (zoneName, zoneDisplayName) in zones)
                 _output.WriteLine($"{zoneDisplayName,-50} {zoneName}");
 
