@@ -242,14 +242,27 @@ public static class TZNames
 
         var comparer = GetComparer(langKey);
 
+        var remaining = new HashSet<string>(Data.TzdbZoneCountries.Values.SelectMany(codes => codes),
+            StringComparer.OrdinalIgnoreCase);
         var results = new Dictionary<string, string>();
-        while (langKey != null)
+        for (var key = langKey; key != null; key = GetLanguageSubkey(key))
         {
-            var countryNames = Data.CldrLanguageData[langKey].CountryNames;
-            foreach (var name in countryNames.Where(x => !results.ContainsKey(x.Key)))
-                results.Add(name.Key, name.Value);
+            if (!Data.CldrLanguageData.TryGetValue(key, out var language))
+                continue;
 
-            langKey = GetLanguageSubkey(langKey);
+            // The most specific translation wins for each country with a time zone.
+            foreach (var name in language.CountryNames)
+            {
+                if (remaining.Remove(name.Key))
+                    results.Add(name.Key, name.Value);
+            }
+        }
+
+        var english = Data.CldrLanguageData["en"].CountryNames;
+        foreach (var code in remaining)
+        {
+            if (english.TryGetValue(code, out var name))
+                results.Add(code, name);
         }
 
         return results.OrderBy(x => x.Value, comparer)
@@ -417,8 +430,8 @@ public static class TZNames
         var langKey = languageKey;
         while (langKey != null)
         {
-            var data = Data.CldrLanguageData[langKey];
-            if (data.CityNames.TryGetValue(timeZoneId, out var cityName))
+            if (Data.CldrLanguageData.TryGetValue(langKey, out var data) &&
+                data.CityNames.TryGetValue(timeZoneId, out var cityName))
             {
                 return cityName;
             }
